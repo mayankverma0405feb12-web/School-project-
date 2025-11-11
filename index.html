@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinanceHelpingAid</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Inter font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        // Set up custom Tailwind theme
+        tailwind.config = {
+            darkMode: 'class', // or 'media' or 'class'
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        slate: {
+                            850: '#1e293b',
+                            900: '#0f172a',
+                        },
+                        indigo: {
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                        },
+                        cyan: {
+                            400: '#22d3ee',
+                        }
+                    }
+                },
+            },
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Custom scrollbar for dark mode */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a; /* bg-slate-900 */
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155; /* bg-slate-700 */
+            border-radius: 5px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569; /* bg-slate-600 */
+        }
+        /* Style for number input spinners */
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+        /* Page transition */
+        .page {
+            transition: opacity 0.3s ease-in-out, transform 0.3s ease-in-out;
+        }
+        .page.hidden {
+            opacity: 0;
+            transform: scale(0.98);
+            pointer-events: none;
+        }
+        .calculator-pane {
+            display: none;
+        }
+        .calculator-pane.active {
+            display: block;
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen p-4 md:p-8 flex items-center justify-center">
+
+    <div class="w-full max-w-2xl bg-slate-800 rounded-2xl shadow-2xl overflow-hidden">
+        
+        <!-- App Header (Appears on Dashboard) -->
+        <header id="app-header" class="text-center p-6 border-b border-slate-700">
+            <h1 class="text-3xl font-bold text-indigo-400">FinanceHelpingAid</h1>
+            <p class="text-slate-400 text-sm mt-1">Your complete financial toolkit</p>
+        </header>
+
+        <!-- Back Button (Appears in Calculators) -->
+        <header id="calc-header" class="p-4 border-b border-slate-700 hidden">
+            <button id="back-to-dashboard" class="flex items-center text-indigo-400 hover:text-indigo-300 transition-colors">
+                <!-- Back Arrow SVG -->
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clip-rule="evenodd" />
+                </svg>
+                Back to Dashboard
+            </button>
+        </header>
+
+        <!-- Main Content Area -->
+        <div class="p-6 md:p-8">
+
+            <!-- PAGE 1: Calculator Dashboard -->
+            <main id="calculator-grid" class="page">
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                    
+                    <!-- Grid Item: EMI -->
+                    <button onclick="showCalculator('emi')" class="calc-grid-item">
+                        <!-- SVG Icon -->
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H7a3 3 0 00-3 3v8a3 3 0 003 3z" />
+                        </svg>
+                        <span>EMI</span>
+                    </button>
+
+                    <!-- Grid Item: SIP -->
+                    <button onclick="showCalculator('sip')" class="calc-grid-item">
+                        <!-- SVG Icon -->
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                        </svg>
+                        <span>SIP</span>
+                    </button>
+
+                    <!-- Grid Item: Lump Sum -->
+                    <button onclick="showCalculator('lump')" class="calc-grid-item">
+                        <!-- SVG Icon -->
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
+                        </svg>
+                        <span>Lump Sum</span>
+                    </button>
+
+                    <!-- Grid Item: Goal Planner -->
+                    <button onclick="showCalculator('goal')" class="calc-grid-item">
+                        <!-- SVG Icon -->
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6H5a2 2 0 00-2 2zm0 0h18" />
+                        </svg>
+                        <span>Goal Planner</span>
+                    </button>
+
+                    <!-- Grid Item: RD -->
+                    <button onclick="showCalculator('rd')" class="calc-grid-item">
+                        <!-- SVG Icon -->
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        </svg>
+                        <span>RD</span>
+                    </button>
+
+                    <!-- Grid Item: Inflation -->
+                    <button onclick="showCalculator('inflation')" class="calc-grid-item">
+                        <!-- SVG Icon -->
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                             <path stroke-linecap="round" stroke-linejoin="round" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6" />
+                        </svg>
+                        <span>Inflation</span>
+                    </button>
+
+                    <!-- Grid Item: Compound Interest -->
+                    <button onclick="showCalculator('ci')" class="calc-grid-item">
+                        <!-- SVG Icon -->
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 0l3 3m-3-3l-3 3m0 6h6m0 0l3 3m-3-3l-3 3M6.5 10.5l-3 3m0 0l3 3m-3-3h6.5" />
+                        </svg>
+                        <span>Compound Int.</span>
+                    </button>
+
+                    <!-- Grid Item: Simple Interest -->
+                    <button onclick="showCalculator('si')" class="calc-grid-item">
+                        <!-- SVG Icon -->
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h-2a2 2 0 01-2-2v-4a2 2 0 012-2h2m-4-4h4m-4 0v12m4-12v12" />
+                        </svg>
+                        <span>Simple Int.</span>
+                    </button>
+                    
+                    <!-- Grid Item: GST -->
+                    <button onclick="showCalculator('gst')" class="calc-grid-item">
+                        <!-- SVG Icon -->
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                        <span>GST</span>
+                    </button>
+
+                </div>
+            </main>
+
+            <!-- PAGE 2: Calculator Panes -->
+            <div id="calculator-panes" class="page hidden">
+
+                <!-- EMI Calculator Pane -->
+                <div id="emi-calc" class="calculator-pane space-y-4">
+                    <h2 class="text-2xl font-semibold text-center text-slate-100">EMI Calculator</h2>
+                    <div>
+                        <label for="emi-principal" class="input-label">Loan Amount (₹)</label>
+                        <input type="number" id="emi-principal" placeholder="e.g., 1000000" class="input-field">
+                    </div>
+                    <div>
+                        <label for="emi-rate" class="input-label">Annual Interest Rate (%)</label>
+                        <input type="number" id="emi-rate" placeholder="e.g., 8.5" class="input-field">
+                    </div>
+                    <div>
+                        <label for="emi-tenure" class="input-label">Loan Tenure (Years)</label>
+                        <input type="number" id="emi-tenure" placeholder="e.g., 20" class="input-field">
+                    </div>
+                    <button class="calc-button" onclick="calculateEMI()">Calculate</button>
+                    <div id="emi-result" class="result-box hidden"></div>
+                    <!-- Gemini Feature Added -->
+                    <button id="emi-gemini-btn" class="gemini-button hidden" onclick="getEmiAnalysis()">
+                        <span class="gemini-btn-content">
+                            ✨ Analyze this Loan
+                        </span>
+                        <span class="gemini-btn-loader hidden">
+                            <div class="loader"></div>
+                        </span>
+                    </button>
+                    <div id="emi-gemini-result" class="gemini-result-box hidden"></div>
+                </div>
+
+                <!-- SIP Calculator Pane -->
+                <div id="sip-calc" class="calculator-pane space-y-4">
+                    <h2 class="text-2xl font-semibold text-center text-slate-100">SIP Calculator</h2>
+                    <div>
+                        <label for="sip-amount" class="input-label">Monthly Investment (₹)</label>
+                        <input type="number" id="sip-amount" placeholder="e.g., 5000" class="input-field">
+                    </div>
+                    <div>
+                        <label for="sip-rate" class="input-label">Expected Annual Return (%)</label>
+                        <input type="number" id="sip-rate" placeholder="e.g., 12" class="input-field">
+                    </div>
+                    <div>
+                        <label for="sip-tenure" class="input-label">Investment Period (Years)</label>
+                        <input type="number" id="sip-tenure" placeholder="e.g., 10" class="input-field">
+                    </div>
+                    <button class="calc-button" onclick="calculateSIP()">Calculate</button>
+                    <div id="sip-result" class="result-box hidden"></div>
+                </div>
+                
+                <!-- Lump Sum Calculator Pane -->
+                <div id="lump-calc" class="calculator-pane space-y-4">
+                    <h2 class="text-2xl font-semibold text-center text-slate-100">Lump Sum Calculator</h2>
+                    <div>
+                        <label for="lump-principal" class="input-label">Total Investment (₹)</label>
+                        <input type="number" id="lump-principal" placeholder="e.g., 100000" class="input-field">
+                    </div>
+                    <div>
+                        <label for="lump-rate" class="input-label">Expected Annual Return (%)</label>
+                        <input type="number" id="lump-rate" placeholder="e.g., 10" class="input-field">
+                    </div>
+                    <div>
+                        <label for="lump-tenure" class="input-label">Investment Period (Years)</label>
+                        <input type="number" id="lump-tenure" placeholder="e.g., 10" class="input-field">
+                    </div>
+                    <button class="calc-button" onclick="calculateLumpSum()">Calculate</button>
+                    <div id="lump-result" class="result-box hidden"></div>
+                </div>
+
+                <!-- Goal Planner Pane -->
+                <div id="goal-calc" class="calculator-pane space-y-4">
+                    <h2 class="text-2xl font-semibold text-center text-slate-100">Goal Planner</h2>
+                    <div>
+                        <label for="goal-target" class="input-label">Target Amount (₹)</label>
+                        <input type="number" id="goal-target" placeholder="e.g., 10000000" class="input-field">
+                    </div>
+                    <!-- Gemini Feature Input Added -->
+                    <div>
+                        <label for="goal-description" class="input-label">What is your goal?</label>
+                        <input type="text" id="goal-description" placeholder="e.g., Buying a new car, Child's education" class="input-field">
+                    </div>
+                    <div>
+                        <label for="goal-rate" class="input-label">Expected Annual Return (%)</label>
+                        <input type="number" id="goal-rate" placeholder="e.g., 12" class="input-field">
+                    </div>
+                    <div>
+                        <label for="goal-tenure" class="input-label">Investment Period (Years)</label>
+                        <input type="number" id="goal-tenure" placeholder="e.g., 15" class="input-field">
+                    </div>
+                    <button class="calc-button" onclick="calculateGoal()">Calculate</button>
+                    <div id="goal-result" class="result-box hidden"></div>
+                    <!-- Gemini Feature Added -->
+                    <button id="goal-gemini-btn" class="gemini-button hidden" onclick="getGoalInsights()">
+                        <span class="gemini-btn-content">
+                            ✨ Get Goal Insights
+                        </span>
+                        <span class="gemini-btn-loader hidden">
+                            <div class="loader"></div>
+                        </span>
+                    </button>
+                    <div id="goal-gemini-result" class="gemini-result-box hidden"></div>
+                </div>
+
+                <!-- RD Calculator Pane -->
+                <div id="rd-calc" class="calculator-pane space-y-4">
+                    <h2 class="text-2xl font-semibold text-center text-slate-100">Recurring Deposit (RD) Calculator</h2>
+                    <div>
+                        <label for="rd-amount" class="input-label">Monthly Deposit (₹)</label>
+                        <input type="number" id="rd-amount" placeholder="e.g., 2000" class="input-field">
+                    </div>
+                    <div>
+                        <label for="rd-rate" class="input-label">Annual Interest Rate (%)</label>
+                        <input type="number" id="rd-rate" placeholder="e.g., 6.5" class="input-field">
+                    </div>
+                    <div>
+                        <label for="rd-tenure" class="input-label">Period (Years)</label>
+                        <input type="number" id="rd-tenure" placeholder="e.g., 5" class="input-field">
+                    </div>
+                    <button class="calc-button" onclick="calculateRD()">Calculate</button>
+                    <div id="rd-result" class="result-box hidden"></div>
+                </div>
+
+                <!-- Inflation Calculator Pane -->
+                <div id="inflation-calc" class="calculator-pane space-y-4">
+                    <h2 class="text-2xl font-semibold text-center text-slate-100">Inflation Calculator</h2>
+                    <div>
+                        <label for="inflation-current" class="input-label">Current Amount (₹)</label>
+                        <input type="number" id="inflation-current" placeholder="e.g., 100000" class="input-field">
+                    </div>
+                    <div>
+                        <label for="inflation-rate" class="input-label">Annual Inflation Rate (%)</label>
+                        <input type="number" id="inflation-rate" placeholder="e.g., 6" class="input-field">
+                    </div>
+                    <div>
+                        <label for="inflation-years" class="input-label">Number of Years</label>
+                        <input type="number" id="inflation-years" placeholder="e.g., 10" class="input-field">
+                    </div>
+                    <button class="calc-button" onclick="calculateInflation()">Calculate</button>
+                    <div id="inflation-result" class="result-box hidden"></div>
+                </div>
+
+                <!-- Compound Interest Pane -->
+                <div id="ci-calc" class="calculator-pane space-y-4">
+                    <h2 class="text-2xl font-semibold text-center text-slate-100">Compound Interest Calculator</h2>
+                    <div>
+                        <label for="ci-principal" class="input-label">Principal Amount (₹)</label>
+                        <input type="number" id="ci-principal" placeholder="e.g., 10000" class="input-field">
+                    </div>
+                    <div>
+                        <label for="ci-rate" class="input-label">Annual Interest Rate (%)</label>
+                        <input type="number" id="ci-rate" placeholder="e.g., 6" class="input-field">
+                    </div>
+                    <div>
+                        <label for="ci-time" class="input-label">Time (Years)</label>
+                        <input type="number" id="ci-time" placeholder="e.g., 5" class="input-field">
+                    </div>
+                    <div>
+                        <label for="ci-frequency" class="input-label">Compounding Frequency</label>
+                        <select id="ci-frequency" class="input-field">
+                            <option value="1">Annually</option>
+                            <option value="2">Semi-Annually</option>
+                            <option value="4">Quarterly</option>
+                            <option value="12">Monthly</option>
+                        </select>
+                    </div>
+                    <button class="calc-button" onclick="calculateCI()">Calculate</button>
+                    <div id="ci-result" class="result-box hidden"></div>
+                </div>
+                
+                <!-- Simple Interest Pane -->
+                <div id="si-calc" class="calculator-pane space-y-4">
+                    <h2 class="text-2xl font-semibold text-center text-slate-100">Simple Interest Calculator</h2>
+                    <div>
+                        <label for="si-principal" class="input-label">Principal Amount (₹)</label>
+                        <input type="number" id="si-principal" placeholder="e.g., 10000" class="input-field">
+                    </div>
+                    <div>
+                        <label for="si-rate" class="input-label">Annual Interest Rate (%)</label>
+                        <input type="number" id="si-rate" placeholder="e.g., 5" class="input-field">
+                    </div>
+                    <div>
+                        <label for="si-time" class="input-label">Time (Years)</label>
+                        <input type="number" id="si-time" placeholder="e.g., 3" class="input-field">
+                    </div>
+                    <button class="calc-button" onclick="calculateSI()">Calculate</button>
+                    <div id="si-result" class="result-box hidden"></div>
+                </div>
+
+                <!-- GST Calculator Pane -->
+                <div id="gst-calc" class="calculator-pane space-y-4">
+                    <h2 class="text-2xl font-semibold text-center text-slate-100">GST Calculator</h2>
+                    <div>
+                        <label for="gst-amount" class="input-label">Amount (Exclusive of GST)</label>
+                        <input type="number" id="gst-amount" placeholder="e.g., 1000" class="input-field">
+                    </div>
+                    <div>
+                        <label for="gst-rate" class="input-label">GST Rate (%)</label>
+                        <input type="number" id="gst-rate" placeholder="e.g., 18" class="input-field">
+                    </div>
+                    <button class="calc-button" onclick="calculateGST()">Calculate</button>
+                    <div id="gst-result" class="result-box hidden"></div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Define shared CSS classes for inputs -->
+    <style>
+        .calc-grid-item {
+            @apply flex flex-col items-center justify-center p-4 bg-slate-850 rounded-xl text-slate-300 font-medium transition-all duration-300 hover:bg-slate-700 hover:text-indigo-400 hover:scale-105;
+        }
+        .calc-grid-item span {
+            @apply mt-2 text-sm text-center;
+        }
+        .input-label {
+            @apply block text-sm font-medium text-slate-400 mb-1;
+        }
+        .input-field {
+            @apply w-full mt-1 p-3 bg-slate-700 border border-slate-600 rounded-lg text-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition;
+        }
+        select.input-field {
+            @apply appearance-none;
+        }
+        .calc-button {
+            @apply w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-4 rounded-lg transition-colors duration-300;
+        }
+        .result-box {
+            @apply mt-4 text-center p-4 bg-slate-850 rounded-lg;
+        }
+        .result-error {
+            @apply text-red-400;
+        }
+        .result-heading {
+            @apply text-lg text-slate-400;
+        }
+        .result-value-main {
+            @apply text-3xl font-bold text-indigo-400 mb-4;
+        }
+        .result-value-green {
+            @apply text-3xl font-bold text-emerald-400 mb-4;
+        }
+        .result-breakdown {
+            @apply text-left space-y-2 text-sm;
+        }
+        .result-breakdown-item {
+            @apply flex justify-between;
+        }
+        .result-breakdown-item span {
+            @apply text-slate-400;
+        }
+        .result-breakdown-item strong {
+            @apply text-slate-100;
+        }
+        .result-breakdown-total {
+            @apply flex justify-between border-t border-slate-700 pt-2 mt-2;
+        }
+        .result-breakdown-total span {
+             @apply text-slate-400;
+        }
+        .result-breakdown-total strong {
+            @apply text-slate-100 text-lg;
+        }
+        /* Gemini Button Styles */
+        .gemini-button {
+            @apply w-full bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-4 rounded-lg transition-colors duration-300 mt-2 disabled:opacity-50 disabled:cursor-wait;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .gemini-result-box {
+            @apply mt-4 p-4 bg-slate-700 rounded-lg text-left text-sm text-slate-200 whitespace-pre-wrap;
+        }
+        .gemini-result-box h4 { @apply text-md font-semibold text-indigo-300 mb-2; }
+        .gemini-result-box ul { @apply list-disc list-inside space-y-1 mt-2; }
+        .gemini-result-box p { @apply mt-2; }
+        .gemini-result-box strong { @apply font-semibold text-white; }
+        .loader {
+            @apply w-5 h-5 border-2 border-t-transparent border-white rounded-full animate-spin;
+        }
+    </style>
+
+    <script>
+        // --- Navigation ---
+        const appHeader = document.getElementById('app-header');
+        const calcHeader = document.getElementById('calc-header');
+        const calculatorGrid = document.getElementById('calculator-grid');
+        const calculatorPanesContainer = document.getElementById('calculator-panes');
+        const allCalculatorPanes = document.querySelectorAll('.calculator-pane');
+        const backButton = document.getElementById('back-to-dashboard');
+
+        function showDashboard() {
+            appHeader.classList.remove('hidden');
+            calcHeader.classList.add('hidden');
+            
+            calculatorPanesContainer.classList.add('hidden');
+            calculatorGrid.classList.remove('hidden');
+            
+            // Hide all individual panes
+            allCalculatorPanes.forEach(pane => pane.classList.remove('active'));
+        }
+
+        function showCalculator(calcId) {
+            appHeader.classList.add('hidden');
+            calcHeader.classList.remove('hidden');
+
+            calculatorGrid.classList.add('hidden');
+            calculatorPanesContainer.classList.remove('hidden');
+
+            // Hide all panes
+            allCalculatorPanes.forEach(pane => pane.classList.remove('active'));
+
+            // Show the target pane
+            const targetPane = document.getElementById(`${calcId}-calc`);
+            if (targetPane) {
+                targetPane.classList.add('active');
+            }
+        }
+
+        // Add listener for back button
+        backButton.addEventListener('click', showDashboard);
+
+        // --- Gemini API Configuration ---
+        const apiKey = ""; // Per instructions, leave as-is for gemini-2.5-flash
+        const geminiApiUrl = `https://generativestrategy.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+
+        /**
+         * Calls the Gemini API with exponential backoff.
+         * @param {string} userPrompt The prompt to send to the model.
+         * @param {number} maxRetries Maximum number of retries.
+         * @returns {Promise<string>} The generated text.
+         */
+        async function callGemini(userPrompt, maxRetries = 3) {
+            const payload = {
+                contents: [{ parts: [{ text: userPrompt }] }],
+                // Omitting systemInstruction and tools for this basic call
+            };
+
+            let delay = 1000; // Start with 1 second delay
+            for (let i = 0; i < maxRetries; i++) {
+                try {
+                    const response = await fetch(geminiApiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (response.ok) {
+                        const result = await response.json();
+                        const candidate = result.candidates?.[0];
+                        if (candidate && candidate.content?.parts?.[0]?.text) {
+                            return candidate.content.parts[0].text;
+                        } else {
+                            // Handle cases where the response is ok but content is missing
+                            return "Error: Received an invalid response from the AI.";
+                        }
+                    } else if (response.status === 429 || response.status >= 500) {
+                        // Throttling or server error, wait and retry
+                        // This is a simple backoff, not logging as error
+                        await new Promise(resolve => setTimeout(resolve, delay));
+                        delay *= 2; // Double the delay for the next retry
+                    } else {
+                        // Client-side error (e.g., 400 Bad Request)
+                        const errorResult = await response.json();
+                        console.error("Gemini API Error:", errorResult);
+                        return `Error: ${errorResult.error?.message || "An API error occurred."}`;
+                    }
+                } catch (error) {
+                    // Network error
+                    console.error("Fetch Error:", error);
+                    if (i === maxRetries - 1) {
+                        return "Error: Could not connect to the AI service.";
+                    }
+                    // Wait and retry
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                    delay *= 2;
+                }
+            }
+            return "Error: The AI service is currently unavailable. Please try again later.";
+        }
+
+        /**
+         * Helper to show loading state on Gemini buttons
+         */
+        function showGeminiLoading(buttonId, resultId) {
+            const button = document.getElementById(buttonId);
+            if (button) {
+                button.disabled = true;
+                button.querySelector('.gemini-btn-content').classList.add('hidden');
+                button.querySelector('.gemini-btn-loader').classList.remove('hidden');
+            }
+            document.getElementById(resultId).classList.add('hidden');
+            document.getElementById(resultId).innerHTML = '';
+        }
+
+        /**
+         * Helper to hide loading state on Gemini buttons
+         */
+        function hideGeminiLoading(buttonId) {
+            const button = document.getElementById(buttonId);
+            if (button) {
+                button.disabled = false;
+                button.querySelector('.gemini-btn-content').classList.remove('hidden');
+                button.querySelector('.gemini-btn-loader').classList.add('hidden');
+            }
+        }
+        
+        /**
+         * Simple markdown to HTML converter for AI responses
+         */
+        function simpleMarkdownToHtml(text) {
+             return text
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>') // Bold
+                .replace(/\*(.*?)\*/g, '<em>$1</em>')         // Italics
+                // Convert bullet points
+                .replace(/^\s*[\*\-]\s+(.*)/gm, '<ul>\n  <li>$1</li>\n</ul>')
+                // Consolidate consecutive lists
+                .replace(/<\/ul>\n<ul>/g, '');
+        }
+
+        // --- Helper Functions ---
+        function formatCurrency(num) {
+            if (isNaN(num) || !isFinite(num)) {
+                return "N/A";
+            }
+            return new Intl.NumberFormat('en-IN', {
+                style: 'currency',
+                currency: 'INR',
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+            }).format(num);
+        }
+
+        function displayResult(elementId, content) {
+            const el = document.getElementById(elementId);
+            el.innerHTML = content;
+            el.classList.remove('hidden');
+        }
+
+        function getInputVal(id) {
+            return parseFloat(document.getElementById(id).value) || 0;
+        }
+
+        function displayError(resultId, message) {
+            displayResult(resultId, `<p class="result-error">${message}</p>`);
+        }
+
+        /**
+         * Creates an SVG Donut Chart
+         * @param {number} value1 - The first value (e.g., principal)
+         * @param {number} value2 - The second value (e.g., interest)
+         * @param {string} label1 - Label for the first value
+         * @param {string} label2 - Label for the second value
+         * @param {string} color1 - Tailwind color class for value 1 (e.g., 'text-indigo-400')
+         * @param {string} color2 - Tailwind color class for value 2 (e.g., 'text-cyan-400')
+         */
+        function createDonutChart(value1, value2, label1, label2, color1 = 'text-indigo-400', color2 = 'text-cyan-400') {
+            const total = value1 + value2;
+            if (total === 0) return '';
+            
+            const pct1 = value1 / total;
+            const pct2 = value2 / total;
+
+            const circumference = 2 * Math.PI * 28; // 2 * pi * r (r=28)
+            const offset1 = 0;
+            const dasharray1 = `${pct1 * circumference} ${circumference}`;
+            
+            const offset2 = -circumference * pct1;
+            const dasharray2 = `${pct2 * circumference} ${circumference}`;
+
+            const colorMap = {
+                'text-indigo-400': '#818cf8',
+                'text-cyan-400': '#22d3ee',
+                'text-emerald-400': '#34d399',
+            };
+            
+            const stroke1 = colorMap[color1] || color1;
+            const stroke2 = colorMap[color2] || color2;
+
+            return `
+                <div class="my-4 flex justify-center items-center">
+                    <svg class="w-40 h-40" viewBox="0 0 64 64" transform="rotate(-90)">
+                        <circle cx="32" cy="32" r="28" fill="none" stroke="#334155" stroke-width="8"></circle>
+                        <circle cx="32" cy="32" r="28" fill="none" stroke="${stroke1}" stroke-width="8"
+                                stroke-dasharray="${dasharray1}"
+                                style="transition: stroke-dashoffset 0.5s ease-out;"></circle>
+                        <circle cx="32" cy="32" r="28" fill="none" stroke="${stroke2}" stroke-width="8"
+                                stroke-dasharray="${dasharray2}"
+                                stroke-dashoffset="${offset2}"
+                                style="transition: stroke-dashoffset 0.5s ease-out;"></circle>
+                    </svg>
+                </div>
+                <div class="flex justify-center gap-4 text-sm">
+                    <div class="flex items-center">
+                        <span class="w-3 h-3 rounded-full ${color1.replace('text-', 'bg-')
+} mr-2"></span>
+                        ${label1}: ${(pct1 * 100).toFixed(1)}%
+                    </div>
+                    <div class="flex items-center">
+                        <span class="w-3 h-3 rounded-full ${color2.replace('text-', 'bg-')
+} mr-2"></span>
+                        ${label2}: ${(pct2 * 100).toFixed(1)}%
+                    </div>
+                </div>
+                <hr class="border-slate-700 my-4" />
+            `;
+        }
+
+
+        // --- Calculation Functions ---
+
+        function calculateEMI() {
+            const p = getInputVal('emi-principal');
+            const annualRate = getInputVal('emi-rate');
+            const tenureYears = getInputVal('emi-tenure');
+            const resultId = 'emi-result';
+
+            if (p <= 0 || annualRate <= 0 || tenureYears <= 0) {
+                displayError(resultId, 'Please enter valid positive numbers for all fields.');
+                // Hide gemini button on error
+                document.getElementById('emi-gemini-btn').classList.add('hidden');
+                document.getElementById('emi-gemini-result').classList.add('hidden');
+                return;
+            }
+
+            const r = (annualRate / 12) / 100; // Monthly interest rate
+            const n = tenureYears * 12; // Total number of months
+            
+            const emi = p * r * (Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
+            const totalPayment = emi * n;
+            const totalInterest = totalPayment - p;
+
+            const chartHTML = createDonutChart(p, totalInterest, 'Principal', 'Interest', 'text-indigo-400', 'text-cyan-400');
+
+            const resultHTML = `
+                <p class="result-heading">Monthly EMI</p>
+                <p class="result-value-main">${formatCurrency(emi)}</p>
+                ${chartHTML}
+                <div class="result-breakdown">
+                    <p class="result-breakdown-item"><span>Principal Amount:</span> <strong>${formatCurrency(p)}</strong></p>
+                    <p class="result-breakdown-item"><span>Total Interest:</span> <strong>${formatCurrency(totalInterest)}</strong></p>
+                    <p class="result-breakdown-total"><span>Total Payment:</span> <strong>${formatCurrency(totalPayment)}</strong></p>
+                </div>
+            `;
+            displayResult(resultId, resultHTML);
+            
+            // Show Gemini button
+            document.getElementById('emi-gemini-btn').classList.remove('hidden');
+            document.getElementById('emi-gemini-result').classList.add('hidden');
+        }
+
+        /**
+         * New function to call Gemini for EMI analysis
+         */
+        async function getEmiAnalysis() {
+            const resultId = 'emi-gemini-result';
+            const buttonId = 'emi-gemini-btn';
+            
+            const p = getInputVal('emi-principal');
+            const annualRate = getInputVal('emi-rate');
+            const tenureYears = getInputVal('emi-tenure');
+            const emi = (p * (annualRate / 12 / 100) * Math.pow(1 + (annualRate / 12 / 100), tenureYears * 12)) / (Math.pow(1 + (annualRate / 12 / 100), tenureYears * 12) - 1);
+
+            if (p <= 0 || annualRate <= 0 || tenureYears <= 0) {
+                 document.getElementById(resultId).innerHTML = `<p class="result-error">Calculate a valid EMI first.</p>`;
+                 document.getElementById(resultId).classList.remove('hidden');
+                 return;
+            }
+
+            showGeminiLoading(buttonId, resultId);
+            
+            const prompt = `
+                I am analyzing a loan with the following details:
+                - Loan Amount: ${formatCurrency(p)}
+                - Annual Interest Rate: ${annualRate}%
+                - Loan Tenure: ${tenureYears} years
+                - Calculated Monthly EMI: ${formatCurrency(emi)}
+
+                Please provide a brief, encouraging financial analysis in 3-4 bullet points.
+                Include:
+                1. A brief comment on the loan structure.
+                2. 2-3 general, actionable strategies for paying off a loan faster (like pre-payments, increasing EMI, etc.).
+                
+                Keep the response concise and easy to understand. Do not give specific financial advice.
+            `;
+            
+            const aiResponse = await callGemini(prompt);
+            hideGeminiLoading(buttonId);
+            
+            const formattedResponse = simpleMarkdownToHtml(aiResponse);
+            document.getElementById(resultId).innerHTML = `<h4>✨ AI Loan Analysis</h4>${formattedResponse}`;
+            document.getElementById(resultId).classList.remove('hidden');
+        }
+
+        function calculateSIP() {
+            const m = getInputVal('sip-amount'); // Monthly investment
+            const annualRate = getInputVal('sip-rate');
+            const tenureYears = getInputVal('sip-tenure');
+            const resultId = 'sip-result';
+            
+            if (m <= 0 || annualRate <= 0 || tenureYears <= 0) {
+                displayError(resultId, 'Please enter valid positive numbers for all fields.');
+                return;
+            }
+
+            const i = (annualRate / 100) / 12; // Monthly interest rate
+            const n = tenureYears * 12; // Total number of months
+            
+            const futureValue = m * ((Math.pow(1 + i, n) - 1) / i) * (1 + i);
+            const totalInvested = m * n;
+            const wealthGained = futureValue - totalInvested;
+
+            const chartHTML = createDonutChart(totalInvested, wealthGained, 'Invested', 'Gained', 'text-indigo-400', 'text-emerald-400');
+
+            const resultHTML = `
+                <p class="result-heading">Estimated Future Value</p>
+                <p class="result-value-green">${formatCurrency(futureValue)}</p>
+                ${chartHTML}
+                <div class="result-breakdown">
+                    <p class="result-breakdown-item"><span>Total Invested:</span> <strong>${formatCurrency(totalInvested)}</strong></p>
+                    <p class="result-breakdown-item"><span>Wealth Gained:</span> <strong>${formatCurrency(wealthGained)}</strong></p>
+                </div>
+            `;
+            displayResult(resultId, resultHTML);
+        }
+
+        function calculateLumpSum() {
+            const p = getInputVal('lump-principal');
+            const annualRate = getInputVal('lump-rate');
+            const tenureYears = getInputVal('lump-tenure');
+            const resultId = 'lump-result';
+
+            if (p <= 0 || annualRate <= 0 || tenureYears <= 0) {
+                displayError(resultId, 'Please enter valid positive numbers for all fields.');
+                return;
+            }
+
+            const r = annualRate / 100;
+            const n = 1; // Compounded annually for simplicity here
+            const futureValue = p * Math.pow(1 + (r / n), n * tenureYears);
+            const wealthGained = futureValue - p;
+
+            const chartHTML = createDonutChart(p, wealthGained, 'Invested', 'Gained', 'text-indigo-400', 'text-emerald-400');
+
+            const resultHTML = `
+                <p class="result-heading">Estimated Future Value</p>
+                <p class="result-value-green">${formatCurrency(futureValue)}</p>
+                ${chartHTML}
+                <div class="result-breakdown">
+                    <p class="result-breakdown-item"><span>Total Investment:</span> <strong>${formatCurrency(p)}</strong></p>
+                    <p class="result-breakdown-item"><span>Wealth Gained:</span> <strong>${formatCurrency(wealthGained)}</strong></p>
+                </div>
+            `;
+            displayResult(resultId, resultHTML);
+        }
+
+        function calculateGoal() {
+            const fv = getInputVal('goal-target');
+            const annualRate = getInputVal('goal-rate');
+            const tenureYears = getInputVal('goal-tenure');
+            const goalName = document.getElementById('goal-description').value;
+            const resultId = 'goal-result';
+
+            if (fv <= 0 || annualRate <= 0 || tenureYears <= 0) {
+                displayError(resultId, 'Please enter valid positive numbers for all fields.');
+                // Hide gemini button on error
+                document.getElementById('goal-gemini-btn').classList.add('hidden');
+                document.getElementById('goal-gemini-result').classList.add('hidden');
+                return;
+            }
+            
+            if (!goalName) {
+                 displayError(resultId, 'Please enter a description for your goal (e.g., "Buy a car") to calculate and get insights.');
+                document.getElementById('goal-gemini-btn').classList.add('hidden');
+                document.getElementById('goal-gemini-result').classList.add('hidden');
+                return;
+            }
+
+            const i = (annualRate / 100) / 12; // Monthly rate
+            const n = tenureYears * 12; // Number of months
+            
+            const monthlyInvestment = (fv * i) / ((Math.pow(1 + i, n) - 1) * (1 + i));
+            const totalInvested = monthlyInvestment * n;
+            const wealthGained = fv - totalInvested;
+
+            const chartHTML = createDonutChart(totalInvested, wealthGained, 'Invested', 'Gained', 'text-indigo-400', 'text-emerald-400');
+
+            const resultHTML = `
+                <p class="result-heading">Required Monthly SIP</p>
+                <p class="result-value-main">${formatCurrency(monthlyInvestment)}</p>
+                ${chartHTML}
+                <div class="result-breakdown">
+                    <p class="result-breakdown-item"><span>Target Amount:</span> <strong>${formatCurrency(fv)}</strong></p>
+                    <p class="result-breakdown-item"><span>Total Invested:</span> <strong>${formatCurrency(totalInvested)}</strong></p>
+                    <p class="result-breakdown-item"><span>Wealth Gained:</span> <strong>${formatCurrency(wealthGained)}</strong></p>
+                </div>
+            `;
+            displayResult(resultId, resultHTML);
+            
+            // Show Gemini button
+            document.getElementById('goal-gemini-btn').classList.remove('hidden');
+            document.getElementById('goal-gemini-result').classList.add('hidden');
+        }
+
+        /**
+         * New function to call Gemini for Goal insights
+         */
+        async function getGoalInsights() {
+            const resultId = 'goal-gemini-result';
+            const buttonId = 'goal-gemini-btn';
+
+            const fv = getInputVal('goal-target');
+            const annualRate = getInputVal('goal-rate');
+            const tenureYears = getInputVal('goal-tenure');
+            const goalName = document.getElementById('goal-description').value;
+            
+            const i = (annualRate / 100) / 12;
+            const n = tenureYears * 12;
+            const monthlyInvestment = (fv * i) / ((Math.pow(1 + i, n) - 1) * (1 + i));
+
+            if (!goalName || fv <= 0) {
+                document.getElementById(resultId).innerHTML = `<p class="result-error">Please calculate a valid goal with a description first.</p>`;
+                document.getElementById(resultId).classList.remove('hidden');
+                return;
+            }
+
+            showGeminiLoading(buttonId, resultId);
+
+            const prompt = `
+                I am planning for a financial goal: "${goalName}".
+                - My Target Amount is: ${formatCurrency(fv)}
+                - I want to achieve this in: ${tenureYears} years
+                - My calculated required monthly SIP is: ${formatCurrency(monthlyInvestment)}
+
+                Please provide a brief, encouraging summary and 2-3 bullet points of common financial tips or hidden costs I should consider for this specific goal.
+                For example, for "buying a house," mention stamp duty/registration. For "education," mention accommodation/inflation.
+                Keep the response concise and general. Do not give specific financial advice.
+            `;
+            
+            const aiResponse = await callGemini(prompt);
+            hideGeminiLoading(buttonId);
+
+            const formattedResponse = simpleMarkdownToHtml(aiResponse);
+            document.getElementById(resultId).innerHTML = `<h4>✨ AI Insights for: ${goalName}</h4>${formattedResponse}`;
+            document.getElementById(resultId).classList.remove('hidden');
+        }
+
+        function calculateRD() {
+            const m = getInputVal('rd-amount');
+            const annualRate = getInputVal('rd-rate');
+            const tenureYears = getInputVal('rd-tenure');
+            const resultId = 'rd-result';
+
+            if (m <= 0 || annualRate <= 0 || tenureYears <= 0) {
+                displayError(resultId, 'Please enter valid positive numbers for all fields.');
+                return;
+            }
+
+            const n = tenureYears * 12; // Total months
+            const i = (annualRate / 100) / 12; // Monthly rate
+            
+            // RD is typically compounded quarterly, but let's use a standard SIP-like formula for simplicity, as banks vary.
+            // Using monthly compounding for this example:
+            const totalValue = m * ((Math.pow(1 + i, n) - 1) / i) * (1 + i);
+            const totalInvested = m * n;
+            const interestGained = totalValue - totalInvested;
+            
+            const chartHTML = createDonutChart(totalInvested, interestGained, 'Deposited', 'Interest', 'text-indigo-400', 'text-cyan-400');
+
+            const resultHTML = `
+                <p class="result-heading">Maturity Value</p>
+                <p class="result-value-green">${formatCurrency(totalValue)}</p>
+                ${chartHTML}
+                <div class="result-breakdown">
+                    <p class="result-breakdown-item"><span>Total Deposited:</span> <strong>${formatCurrency(totalInvested)}</strong></p>
+                    <p class="result-breakdown-item"><span>Interest Earned:</span> <strong>${formatCurrency(interestGained)}</strong></p>
+                </div>
+            `;
+            displayResult(resultId, resultHTML);
+        }
+
+        function calculateInflation() {
+            const current = getInputVal('inflation-current');
+            const rate = getInputVal('inflation-rate');
+            const years = getInputVal('inflation-years');
+            const resultId = 'inflation-result';
+
+            if (current <= 0 || rate <= 0 || years <= 0) {
+                displayError(resultId, 'Please enter valid positive numbers for all fields.');
+                return;
+            }
+
+            const r = rate / 100;
+            const futureCost = current * Math.pow(1 + r, years);
+
+            const resultHTML = `
+                <p class="result-heading">Future Cost</p>
+                <p class="result-value-main">${formatCurrency(futureCost)}</p>
+                <div class="result-breakdown">
+                    <p class="result-breakdown-item"><span>Today's Cost:</span> <strong>${formatCurrency(current)}</strong></p>
+                    <p class="result-breakdown-item"><span>Value Lost to Inflation:</span> <strong>${formatCurrency(futureCost - current)}</strong></p>
+                </div>
+            `;
+            displayResult(resultId, resultHTML);
+        }
+
+        function calculateCI() {
+            const p = getInputVal('ci-principal');
+            const annualRate = getInputVal('ci-rate');
+            const t = getInputVal('ci-time');
+            const n = getInputVal('ci-frequency');
+            const resultId = 'ci-result';
+
+            if (p <= 0 || annualRate <= 0 || t <= 0) {
+                displayError(resultId, 'Please enter valid positive numbers for all fields.');
+                return;
+            }
+
+            const r = annualRate / 100;
+            const totalAmount = p * Math.pow(1 + (r / n), n * t);
+            const interest = totalAmount - p;
+
+            const chartHTML = createDonutChart(p, interest, 'Principal', 'Interest', 'text-indigo-400', 'text-cyan-400');
+
+            const resultHTML = `
+                <p class="result-heading">Total Amount</p>
+                <p class="result-value-green">${formatCurrency(totalAmount)}</p>
+                ${chartHTML}
+                <div class="result-breakdown">
+                    <p class="result-breakdown-item"><span>Principal Amount:</span> <strong>${formatCurrency(p)}</strong></p>
+                    <p class="result-breakdown-item"><span>Total Interest:</span> <strong>${formatCurrency(interest)}</strong></p>
+                </div>
+            `;
+            displayResult(resultId, resultHTML);
+        }
+
+        function calculateSI() {
+            const p = getInputVal('si-principal');
+            const r = getInputVal('si-rate');
+            const t = getInputVal('si-time');
+            const resultId = 'si-result';
+
+            if (p <= 0 || r <= 0 || t <= 0) {
+                displayError(resultId, 'Please enter valid positive numbers for all fields.');
+                return;
+            }
+
+            const interest = (p * r * t) / 100;
+            const totalAmount = p + interest;
+
+            const chartHTML = createDonutChart(p, interest, 'Principal', 'Interest', 'text-indigo-400', 'text-cyan-400');
+
+            const resultHTML = `
+                <p class="result-heading">Total Amount</p>
+                <p class="result-value-main">${formatCurrency(totalAmount)}</p>
+                ${chartHTML}
+                <div class="result-breakdown">
+                    <p class="result-breakdown-item"><span>Principal Amount:</span> <strong>${formatCurrency(p)}</strong></p>
+                    <p class="result-breakdown-item"><span>Total Interest:</span> <strong>${formatCurrency(interest)}</strong></p>
+                </div>
+            `;
+            displayResult(resultId, resultHTML);
+        }
+
+        function calculateGST() {
+            const amount = getInputVal('gst-amount');
+            const rate = getInputVal('gst-rate');
+            const resultId = 'gst-result';
+
+            if (amount <= 0 || rate <= 0) {
+                displayError(resultId, 'Please enter valid positive numbers for all fields.');
+                return;
+            }
+
+            const gstAmount = amount * (rate / 100);
+            const totalAmount = amount + gstAmount;
+            
+            const cgst = gstAmount / 2;
+            const sgst = gstAmount / 2;
+
+            const resultHTML = `
+                <p class="result-heading">Total Amount (with GST)</p>
+                <p class="result-value-main">${formatCurrency(totalAmount)}</p>
+                <div class="result-breakdown">
+                    <p class="result-breakdown-item"><span>Base Amount:</span> <strong>${formatCurrency(amount)}</strong></p>
+                    <p class="result-breakdown-item"><span>Total GST:</span> <strong>${formatCurrency(gstAmount)}</strong></p>
+                    <p class="result-breakdown-item"><span>&nbsp;&nbsp;&nbsp;CGST (${rate / 2}%):</span> <strong>${formatCurrency(cgst)}</strong></p>
+                    <p class="result-breakdown-item"><span>&nbsp;&nbsp;&nbsp;SGST (${rate / 2}%):</span> <strong>${formatCurrency(sgst)}</strong></p>
+                </div>
+            `;
+            displayResult(resultId, resultHTML);
+        }
+        
+        // Initialize the default view
+        document.addEventListener('DOMContentLoaded', () => {
+            showDashboard();
+        });
+    </script>
+</body>
+</html>
